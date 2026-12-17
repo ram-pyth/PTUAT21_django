@@ -1,4 +1,5 @@
 from django.db import models
+import uuid
 
 # Create your models here.
 
@@ -19,3 +20,39 @@ class Author(models.Model):
     # Nurodome, kaip modelio objektas bus atvaizduojamas kaip tekstas.
     def __str__(self):
         return f"{self.last_name}, {self.first_name}"
+
+class Genre(models.Model):
+    name = models.CharField(max_length=20, verbose_name="Žanras")
+
+    def __str__(self):
+        return f"{self.name}"
+
+class Book(models.Model):
+    title = models.CharField(max_length=100)
+    summary = models.TextField(max_length=1500, help_text="Trumpas knygos aprašymas")
+    isbn = models.CharField(max_length=13)
+    author = models.ForeignKey(to=Author, on_delete=models.SET_NULL, null=True, blank=True)
+    genre = models.ManyToManyField(to=Genre)
+
+    def __str__(self) -> str:
+        return f"{self.title}: {self.author}"
+
+class BookInstance(models.Model):
+    """
+    Fizinis knygos egzempliorius
+    """
+    uuid = models.UUIDField(default=uuid.uuid4)
+    due_back = models.DateField(verbose_name="Bus prieinama", null=True, blank=True)
+    book = models.ForeignKey(to=Book, on_delete=models.SET_NULL, null=True, blank=True)
+
+    LOAN_STATUS = (
+            ('a', 'Administruojama'),
+            ('p', 'Paimta'),
+            ('g', 'Galima paimti'),
+            ('r', 'Rezervuota')
+    )
+
+    status = models.CharField(max_length=1, choices=LOAN_STATUS, default='a', blank=True)
+
+    def __str__(self) -> str:
+        return f"{self.uuid} {self.book}"
