@@ -21,11 +21,20 @@ class Author(models.Model):
     def __str__(self):
         return f"{self.last_name}, {self.first_name}"
 
+    def display_books(self):
+        return ', '.join(book.title for book in self.book_set.all())
+
+    display_books.short_description = 'Books'
+
 class Genre(models.Model):
-    name = models.CharField(max_length=20, verbose_name="Žanras")
+    name = models.CharField(max_length=20, verbose_name="pavadinimas")
 
     def __str__(self):
         return f"{self.name}"
+
+    class Meta:
+        verbose_name = "Žanras"
+        verbose_name_plural = "Žanrai"
 
 class Book(models.Model):
     title = models.CharField(max_length=100)
@@ -36,6 +45,11 @@ class Book(models.Model):
 
     def __str__(self) -> str:
         return f"{self.title}: {self.author}"
+
+    def display_genre(self):
+        return ", ".join(elem.name for elem in self.genre.all())
+
+    display_genre.short_description = "Genre"
 
 class BookInstance(models.Model):
     """
