@@ -1,0 +1,13 @@
+# Python generuojami failai
+__pycache__/
+*.pyc
+
+# Virtuali aplinka
+venv/
+.venv/
+
+# IDE failai
+.idea/
+
+# Laikini failai
+*.tmp
